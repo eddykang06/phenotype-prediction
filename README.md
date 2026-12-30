@@ -7,6 +7,11 @@ Linear models that predict the antibiotic response of *Streptococcus pneumoniae*
 
 This work was carried out in the van Opijnen Lab at Boston Children's Hospital.
 
+```text
+RNA-seq counts ─► TPM (survival)             ─┐
+                  log2FC interaction (synergy) ─┴─► scale ─► PLS / ElasticNet ─► nested CV R²
+```
+
 ## Methods
 
 ### Prediction targets
@@ -61,7 +66,10 @@ The data is bulk RNA-seq of *S. pneumoniae* TIGR4 treated with cefepime (CEF), c
 
 The data has not been publicly released and is not included in this repository.
 
-## Setup
+## Quick start
+
+Requires Python 3.11 (CPU only, no GPU needed).
+
 
 ```bash
 git clone https://github.com/eddykang06/phenotype-prediction.git
@@ -85,20 +93,25 @@ Set `data_dir` in `configs/data_loader.yaml` to the local data directory. The lo
     └── entropy/entropy_values.csv
 ```
 
-## Usage
+## Training
 
-Run the notebooks from the `notebooks/` directory, in order:
+Run the notebooks from the `notebooks/` directory, in order. Each trains with the nested cross-validation in `src/train.py`.
 
 | Notebook | Description |
 |---|---|
 | `01-eda.ipynb` | DEG counts over time and dose, log<sub>2</sub>FC heatmaps, and distributions of interaction and synergy scores |
 | `02-cfu-prediction.ipynb` | Nested CV for the survival model, sparse dose-matrix experiments, and training-set size experiment |
+| `05-synergy-prediction.ipynb` | PLS and ElasticNet synergy models under each validation scheme |
+
+## Eval
+
+| Notebook | Description |
+|---|---|
 | `03-cfu-interpretation.ipynb` | Coefficient ranking and GSEA for the saved survival model |
 | `04-cfu-evaluation.ipynb` | Survival model predictions on the external dataset vs. OD600 and entropy |
-| `05-synergy-prediction.ipynb` | PLS and ElasticNet synergy models under each validation scheme |
 | `06-synergy-interpretation.ipynb` | Per-combination feature ranking, GSEA, and heatmaps of top genes |
 
-## Repository structure
+## Layout
 
 ```text
 phenotype-prediction/
@@ -106,10 +119,10 @@ phenotype-prediction/
 │   └── data_loader.yaml     # Path to the local data directory
 ├── models/
 │   └── diagonal_cfu_model.pkl   # Trained survival model (PLS)
-├── notebooks/               # Analysis notebooks (see Usage)
+├── notebooks/               # Analysis notebooks (see Training and Eval)
 ├── src/
-│   ├── tpm_data.py          # featureCounts → TPM; CFU loading
-│   ├── dge_data.py          # log2FC loading; interaction, EOB, and HSA scores
+│   ├── tpm_data.py          # featureCounts → TPM, CFU loading
+│   ├── dge_data.py          # log2FC loading, interaction, EOB, and HSA scores
 │   ├── eval_data.py         # External evaluation dataset loading
 │   ├── metadata.py          # Parses drugs, doses, and timepoint from condition labels
 │   ├── split.py             # Stratified, held-out, and random combination splits
